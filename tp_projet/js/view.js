@@ -55,22 +55,61 @@ class View {
         <!-- Image du plan -->
         <img src="images/plan.jpg" alt="Plan du campus" class="w-100 h-100" style="object-fit: cover; position: absolute; top: 0; left: 0;">
         
-        <!-- Petite case blanche flottante (bien intégrée en bas à droite DE LA CARTE) -->
+      <!--légende avec filtrage-->
         <div class="position-absolute bg-white text-dark p-2 rounded-3 shadow" style="bottom: 12px; right: 12px; font-size: 0.75rem; z-index: 10;">
           <div class="form-check mb-1">
-            <input class="form-check-input" type="checkbox" id="filter-batiment" checked>
-            <label class="form-check-label" for="filter-batiment">Bâtiment</label>
+            <input class="form-check-input" type="checkbox" id="filter-batiment" checked style="cursor: pointer;">
+            <label class="form-check-label fw-bold" style="color: #3b82f6;" for="filter-batiment">Bâtiment</label>
           </div>
           <div class="form-check mb-1">
-            <input class="form-check-input" type="checkbox" id="filter-service" checked>
-            <label class="form-check-label" for="filter-service">Service</label>
+            <input class="form-check-input" type="checkbox" id="filter-service" checked style="cursor: pointer;">
+            <label class="form-check-label fw-bold" style="color: #20b631;" for="filter-service">Service</label>
           </div>
           <div class="form-check">
-            <input class="form-check-input" type="checkbox" id="filter-salle" checked>
-            <label class="form-check-label" for="filter-salle">Salle / TP</label>
+            <input class="form-check-input" type="checkbox" id="filter-salle" checked style="cursor: pointer;">
+            <label class="form-check-label fw-bold" style="color: #f97316;" for="filter-salle">Salle / TP</label>
           </div>
         </div>
+
+
+        <!--batiment-->
+        <div class="position-absolute text-white rounded-circle d-flex justify-content-center align-items-center shadow-sm marker-bat" style="top: 36%; 
+        left: 24%; width: 23px; height: 23px; background-color: #3b82f6; font-size: 0.7rem; font-weight: bold; z-index: 5;" title="Bâtiment 1">1</div>
+        <div class="position-absolute text-white rounded-circle d-flex justify-content-center align-items-center shadow-sm marker-bat" style="top: 27%; 
+        left: 12%; width: 23px; height: 23px; background-color: #3b82f6; font-size: 0.7rem; font-weight: bold; z-index: 5;" title="Bâtiment 2">2</div>
+        <div class="position-absolute text-white rounded-circle d-flex justify-content-center align-items-center shadow-sm marker-bat" style="top: 50%; 
+        left: 35%; width: 23px; height: 23px; background-color: #3b82f6; font-size: 0.7rem; font-weight: bold; z-index: 5;" title="Bâtiment 15">15</div>
+        <div class="position-absolute text-white rounded-circle d-flex justify-content-center align-items-center shadow-sm marker-bat" style="top: 48%; 
+        left: 40%; width: 23px; height: 23px; background-color: #3b82f6; font-size: 0.7rem; font-weight: bold; z-index: 5;" title="Bâtiment 14">14</div>
+       
+
+       <!--salles-->
+       <div class="position-absolute text-white rounded-circle d-flex justify-content-center align-items-center shadow-sm marker-salle" style="top: 37%; 
+       left: 21%; width: 23px; height: 23px; background-color: #f97316; font-size: 0.65rem; font-weight: bold; z-index: 5;" title="Amphi A">A</div>
+        <div class="position-absolute text-white rounded-circle d-flex justify-content-center align-items-center shadow-sm marker-salle" style="top: 34%; 
+        left: 27%; width: 23px; height: 23px; background-color: #f97316; font-size: 0.65rem; font-weight: bold; z-index: 5;" title="Amphi B">B</div>
+        <div class="position-absolute text-white rounded-circle d-flex justify-content-center align-items-center shadow-sm marker-salle" style="top: 33%; 
+        left: 30%; width: 23px; height: 23px; background-color: #f97316; font-size: 0.65rem; font-weight: bold; z-index: 5;" title="Amphi C">C</div>
+        <div class="position-absolute text-white rounded-circle d-flex justify-content-center align-items-center shadow-sm marker-salle" style="top: 34%; 
+        left: 35%; width: 23px; height: 23px; background-color: #f97316; font-size: 0.65rem; font-weight: bold; z-index: 5;" title="Amphi D">D</div>
+        <div class="position-absolute text-white rounded-circle d-flex justify-content-center align-items-center shadow-sm marker-salle" style="top: 33%; 
+        left: 39%; width: 23px; height: 23px; background-color: #f97316; font-size: 0.65rem; font-weight: bold; z-index: 5;" title="Amphi E">E</div>
+        <div class="position-absolute text-white rounded-circle d-flex justify-content-center align-items-center shadow-sm marker-salle" style="top: 50%; 
+        left: 50%; width: 23px; height: 23px; background-color: #f97316; font-size: 0.65rem; font-weight: bold; z-index: 5;" title="Amphi F">F</div>
+        <div class="position-absolute text-white rounded-circle d-flex justify-content-center align-items-center shadow-sm marker-salle" style="top: 51%; 
+        left: 47%; width: 23px; height: 23px; background-color: #f97316; font-size: 0.65rem; font-weight: bold; z-index: 5;" title="Amphi G">G</div>
+        <div class="position-absolute text-white rounded-circle d-flex justify-content-center align-items-center shadow-sm marker-salle" style="top: 52%; 
+        left: 44%; width: 23px; height: 23px; background-color: #f97316; font-size: 0.65rem; font-weight: bold; z-index: 5;" title="Amphi H">H</div>
+
+        <!--service-->
+        <div class="position-absolute text-white rounded-pill px-2 py-1 shadow-sm d-flex justify-content-center align-items-center marker-ser" style="top: 50%; 
+        left: 21%; background-color: #20b631; font-size: 0.65rem; font-weight: bold; z-index: 5;" title="Bibliothèque Universitaire">BU</div>
+        <div class="position-absolute text-white rounded-pill px-2 py-1 shadow-sm d-flex justify-content-center align-items-center marker-ser" style="top: 75%; 
+        left: 10%; background-color: #20b631; font-size: 0.65rem; font-weight: bold; z-index: 5;" title="Restaurant Universitaire">RU</div>
+        <div class="position-absolute text-white rounded-pill px-2 py-1 shadow-sm d-flex justify-content-center align-items-center marker-ser" style="top: 50%; 
+        left: 67%; background-color: #20b631; font-size: 0.65rem; font-weight: bold; z-index: 5;" title="Club d'Aviron">AV</div>
       </div>
+
 
       <!-- bas de la page -->
       <div class="d-flex justify-content-around align-items-center pt-2 border-top border-secondary text-center" style="font-size: 0.85rem;">
@@ -87,6 +126,7 @@ class View {
           <span>MES LIEUX</span>
         </div>
       </div>
+      
     `;
 
     nodeParent.appendChild(this.div);

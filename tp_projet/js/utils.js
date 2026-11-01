@@ -11,7 +11,6 @@ class Observable {
   }
 
   //permet de mettre à jour la vue ensuite
-  //comme le updatetxt est dans la liste, le x est bien mis à jour dans la vue 
   notifyObservers(object = null){
     for (let observer of this.observers) {
       observer.update(this,object) ; 

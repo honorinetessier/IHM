@@ -1,6 +1,8 @@
 
 
 
-let model = new Model(); 
+let modelfilter = new ModelFilter(); 
 
-let controler = new Controler(model);
+let modelselection = new ModelSelection(); 
+
+let controler = new Controler(modelfilter,modelselection);

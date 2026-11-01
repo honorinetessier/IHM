@@ -2,7 +2,7 @@
 
 // implementation class
 
-class Model extends Observable {
+class ModelFilter extends Observable {
 
     constructor(){
         super();
@@ -13,7 +13,7 @@ class Model extends Observable {
     }
 
     setBat(status){
-        this.batiment=status;
+        this.batiment=status; //true ou false
         this.notifyObservers();
     }
 

@@ -21,15 +21,42 @@ class UpdateFilter extends Observer {
   }
 }
 
+class UpdateSelection extends Observer {
+  
+  constructor(view){
+    super();
+    this.view=view;
+  }
+
+  update(observable,object){
+    const element = observable.getElement(observable.selected); 
+
+    if (observable.state === "open") { //fenetre visible et bouton de réouverture fermé
+      this.view.showSheet(element); 
+      this.view.hideReopen(); 
+    }else if (observable.state === "collapsed" ){  //fenetre caché et bouton de réouverture ouvert
+      this.view.hideSheet()
+      this.view.showReopen(element.name);
+    } else { //close fenetre fermé et bouton de réouverture fermé 
+      this.view.hideSheet();
+      this.view.hideReopen(); 
+    }
+  }
+}
+
 class Controler {
 
-  constructor(model){
+  constructor(modelfilter,modelselection){
     this.view = new View();
-    this.model = model;
+    this.modelfilter = modelfilter;
+    this.modelselection = modelselection; 
 
     // Observateur
     let updateFilter = new UpdateFilter(this.view);
-    this.model.addObserver(updateFilter);
+    this.modelfilter.addObserver(updateFilter);
+
+    let updateSelection = new UpdateSelection(this.view); 
+    this.modelselection.addObserver(updateSelection); 
 
     // Écoute des checkboxes de la légende
     const checkBat = document.getElementById('filter-batiment');
@@ -38,20 +65,34 @@ class Controler {
 
     if (checkBat) {
       checkBat.addEventListener('change', (e) => {
-        this.model.setBat(e.target.checked);
+        this.modelfilter.setBat(e.target.checked);
       });
     }
 
     if (checkSalle) {
       checkSalle.addEventListener('change', (e) => {
-        this.model.setSalle(e.target.checked);
+        this.modelfilter.setSalle(e.target.checked);
       });
     }
 
     if (checkSer) {
       checkSer.addEventListener('change', (e) => {
-        this.model.setSer(e.target.checked);
+        this.modelfilter.setSer(e.target.checked);
       });
     }
+
+    //clic sur un element 
+    document.getElementById('map-container').addEventListener('click', (e) => {
+      const marker = e.target.closest('[data-id]');
+      if(marker){
+        this.modelselection.open(marker.dataset.id); 
+      }
+    }); 
+
+    //boutons
+    document.getElementById('sheet-close').addEventListener('click', () => this.modelselection.close());
+    document.getElementById('sheet-toggle').addEventListener('click', () => this.modelselection.openClose());
+    document.getElementById('sheet-reopen').addEventListener('click', () => this.modelselection.openClose());
+
   }
 }

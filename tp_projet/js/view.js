@@ -5,22 +5,22 @@ class View {
   constructor(){
 
     // --- Conteneur de la page ---
-    const nodeParent = document.querySelector('#outer');
-    nodeParent.innerHTML = ""; // nettoie le contenu existant
+    const conteneurParent = document.querySelector('#outer');
+    conteneurParent.innerHTML = ""; // nettoie le contenu existant
 
     // Classes Bootstrap : centre l'écran du téléphone sur fond sombre
-    nodeParent.className = "d-flex justify-content-center align-items-center min-vh-100 bg-dark";
+    conteneurParent.className = "d-flex justify-content-center align-items-center min-vh-100 bg-dark";
 
     // --- "Écran de téléphone" ---
-    this.div = document.createElement('div');
-    this.div.className = "d-flex flex-column p-3 text-white rounded-4 shadow-lg w-100 mx-auto";
+    this.ecran = document.createElement('div');
+    this.ecran.className = "d-flex flex-column p-3 text-white rounded-4 shadow-lg w-100 mx-auto";
     // Styles inline conservés : couleur personnalisée et hauteurs (pas d'équivalent Bootstrap exact)
-    this.div.style.backgroundColor = "#113c8c";
-    this.div.style.maxWidth = "450px";
-    this.div.style.height = "90vh";
-    this.div.style.maxHeight = "850px";
+    this.ecran.style.backgroundColor = "#113c8c";
+    this.ecran.style.maxWidth = "450px";
+    this.ecran.style.height = "90vh";
+    this.ecran.style.maxHeight = "850px";
 
-    this.div.innerHTML = `
+    this.ecran.innerHTML = `
 
       <!-- ===== HAUT DE LA PAGE : titre + bouton info ===== -->
       <div class="d-flex justify-content-between align-items-start mb-3">
@@ -34,13 +34,16 @@ class View {
         </div>
       </div>
 
-      <!-- ===== BARRE DE RECHERCHE (non interactive pour l'instant) ===== -->
-      <div class="mb-3">
+      <!-- La liste est positionnée sous le champ, au-dessus du plan. -->
+      <div class="mb-3 position-relative z-3">
         <div class="input-group">
-          <span class="input-group-text bg-dark border-secondary text-secondary">🔍</span>
-          <input type="text" class="form-control bg-dark border-secondary text-white shadow-none"
-                 placeholder="Rechercher une salle, un bâtiment, un service ..." readonly>
+          <span class="input-group-text bg-dark border-secondary" aria-hidden="true">🔍</span>
+          <input id="search-input" type="search" autocomplete="off"
+                 class="form-control bg-dark border-secondary text-white"
+                 aria-label="Rechercher un lieu" placeholder="Rechercher un lieu...">
         </div>
+        <div id="search-results"
+             class="list-group position-absolute top-100 start-0 end-0 mt-1 shadow"></div>
       </div>
 
       <!-- ===== ZONE DU PLAN (position-relative : sert de repère aux éléments positionnés) ===== -->
@@ -134,39 +137,77 @@ class View {
       </div>
     `;
 
-    nodeParent.appendChild(this.div);
+    conteneurParent.appendChild(this.ecran);
 
     // Rend les marqueurs cliquables : identifiant = texte du marqueur ("A", "1", "BU"...)
-    this.div.querySelectorAll('.marker-bat, .marker-salle, .marker-ser').forEach(el => {
-      el.dataset.id = el.textContent.trim();
-      el.setAttribute('role', 'button'); // Bootstrap affiche alors le curseur "main"
+    this.ecran.querySelectorAll('.marker-bat, .marker-salle, .marker-ser').forEach(pastille => {
+      pastille.dataset.id = pastille.textContent.trim();
+      pastille.setAttribute('role', 'button'); // Bootstrap affiche alors le curseur "main"
     });
 
     // Références gardées pour les méthodes ci-dessous
-    this.sheet = this.div.querySelector('#sheet');
-    this.reopen = this.div.querySelector('#sheet-reopen');
+    this.champRecherche = this.ecran.querySelector('#search-input');
+    this.listeSuggestions = this.ecran.querySelector('#search-results');
+    this.plan = this.ecran.querySelector('#map-container');
+    this.fiche = this.ecran.querySelector('#sheet');
+    this.boutonReouverture = this.ecran.querySelector('#sheet-reopen');
+  }
+
+  // Le modèle transmet des identifiants et des noms. La vue en fait des boutons.
+  // Remplacer les anciens boutons évite de cumuler les résultats à chaque frappe.
+  afficherSuggestions(resultats) {
+    this.listeSuggestions.replaceChildren();
+    for (const { identifiant, nom } of resultats) {
+      const bouton = document.createElement('button');
+      bouton.type = 'button';
+      bouton.className = 'list-group-item list-group-item-action';
+      bouton.textContent = nom;
+      // Le clic utilisera cet identifiant, même si le nom affiché est plus long.
+      bouton.dataset.id = identifiant;
+      this.listeSuggestions.appendChild(bouton);
+    }
+  }
+
+  // Agrandit l'élément quand on clique dessus 
+  highlightMarker(identifiant) {
+    const pastilles = this.ecran.querySelectorAll('.marker-salle, .marker-ser, .marker-bat');
+
+    pastilles.forEach(pastille => {
+      const selectionnee = pastille.dataset.id === identifiant;
+
+      // Les services ont déjà un espacement Bootstrap au repos
+      if (pastille.classList.contains('marker-ser')) {
+        pastille.classList.toggle('px-2', !selectionnee);
+        pastille.classList.toggle('py-1', !selectionnee);
+      }
+
+      // p-3 agrandit le fond, fs-6 la lettre, z-2 place la pastille au premier plan.
+      pastille.classList.toggle('p-3', selectionnee);
+      pastille.classList.toggle('fs-6', selectionnee);
+      pastille.classList.toggle('z-2', selectionnee);
+    });
   }
 
   // Affiche la fenêtre avec le nom et la description du lieu
-  showSheet(element){
-    this.div.querySelector('#sheet-title').textContent = element.name;
-    this.div.querySelector('#sheet-desc').textContent = element.description;
-    this.sheet.classList.remove('d-none');
+  showSheet(lieu){
+    this.ecran.querySelector('#sheet-title').textContent = lieu.nom;
+    this.ecran.querySelector('#sheet-desc').textContent = lieu.description;
+    this.fiche.classList.remove('d-none');
   }
 
   // Cache la fenêtre
   hideSheet(){
-    this.sheet.classList.add('d-none');
+    this.fiche.classList.add('d-none');
   }
 
   // Affiche le bouton de réouverture avec le nom du lieu
-  showReopen(name){
-    this.reopen.textContent = "▴ " + name;
-    this.reopen.classList.remove('d-none');
+  showReopen(nom){
+    this.boutonReouverture.textContent = "▴ " + nom;
+    this.boutonReouverture.classList.remove('d-none');
   }
 
   // Cache le bouton de réouverture
   hideReopen(){
-    this.reopen.classList.add('d-none');
+    this.boutonReouverture.classList.add('d-none');
   }
 }

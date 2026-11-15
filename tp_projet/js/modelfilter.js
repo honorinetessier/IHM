@@ -1,12 +1,9 @@
-
-
-// implementation class
-
+//cache/affiche les différetes classess (salles,bâtiment,service )
 class ModelFilter extends Observable {
 
     constructor(){
         super();
-        this.batiment =true; 
+        this.batiment =true; //affiche par défault 
         this.salle=true; 
         this.service =true; 
 

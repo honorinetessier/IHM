@@ -1,115 +1,116 @@
-class UpdateFilter extends Observer {
+class UpdateFilter extends Observer { 
   constructor(view) {
     super();
     this.view = view;
   }
 
-  update(modeleFiltre) {
-    this.afficherCategorie('.marker-bat', modeleFiltre.batiment);
-    this.afficherCategorie('.marker-salle', modeleFiltre.salle);
-    this.afficherCategorie('.marker-ser', modeleFiltre.service);
+  update(modelFilter) {
+    this.afficherCategorie('.marker-bat', modelFilter.batiment);
+    this.afficherCategorie('.marker-salle', modelFilter.salle);
+    this.afficherCategorie('.marker-ser', modelFilter.service);
   }
 
-  afficherCategorie(selecteur, visible) {
-    for (const pastille of this.vue.plan.querySelectorAll(selecteur)) {
-      pastille.classList.toggle('d-none', !visible); //d-none classe bootstrap pour cacher un élément, avec toggle si true affiche et false non 
+  afficherCategorie(pastille_categories, visible) {
+    for (const pastille of this.view.plan.querySelectorAll(pastille_categories)) {
+      pastille.classList.toggle('d-none', !visible); 
+      //d-none classe bootstrap pour cacher un élément et toggle une méthode javascript qui modifie les classes d'un élément HTML  
+      //si visible est false alors on ajoute d-none pour cacher la pastille
+      //si vaut true on enlève d-none
     }
   }
 }
 
 class UpdateSelection extends Observer {
-  constructor(vue) {
+  constructor(view) {
     super();
-    this.vue = vue;
+    this.view = view;
   }
 
-  update(modeleSelection) {
-    const identifiant = modeleSelection.identifiantSelectionne;
+  update(modelSelection) {
+    const identifiant = modelSelection.identifiantSelectionne; //par exemple A pour l'amphi A 
     //si l'identifiant vaut null, toutes les pastilles reprennent leur taille normale
-    this.vue.highlightMarker(identifiant);
-    if (modeleSelection.etatFiche === "fermee") {
-      this.vue.hideSheet();
-      this.vue.hideReopen();
+    this.view.highlightMarker(identifiant); //highlightmarker méthode bootstrap pour modifier la taille de la pastille 
+    if (modelSelection.etatFiche === "fermee") {
+      this.view.hideSheet(); //cache la fenetre d'information 
+      this.view.hideReopen(); //cache le bouton de réouverture  
       return;
     }
 
-    const lieu = modeleSelection.getElement(identifiant);
-    if (modeleSelection.etatFiche === "ouverte") {
-      this.vue.showSheet(lieu);
-      this.vue.hideReopen();
+    const lieu = modelSelection.getElement(identifiant);
+    if (modelSelection.etatFiche === "ouverte") {
+      this.view.showSheet(lieu); //affiche les informations 
+      this.view.hideReopen(); 
     } else {
-      //la fiche repliée garde le nom du lieu sur le bouton de réouverture
-      this.vue.hideSheet();
-      this.vue.showReopen(lieu.nom);
+      this.view.hideSheet();
+      this.view.showReopen(lieu.nom); //affiche le bouton de réouverture
     }
   }
 }
 
 
 class UpdateSearch extends Observer {
-  constructor(vue) {
+  constructor(view) {
     super();
-    this.vue = vue;
+    this.view = view;
   }
 
-  update(modeleRecherche) {
-    this.vue.afficherSuggestions(modeleRecherche.resultats);
+  update(modelSearch) {
+    this.view.afficherSuggestions(modelSearch.resultats);
   }
 }
 
 
 class Controler {
-  constructor(modeleFiltre, modeleSelection, modeleRecherche) {
-    this.vue = new View();
+  constructor(modelFilter, modelSelection, modelSearch) {
+    this.view = new View();
 
-    //chaque modele avertit son propre observateur
-    modeleFiltre.addObserver(new UpdateFilter(this.vue));
-    modeleSelection.addObserver(new UpdateSelection(this.vue));
-    modeleRecherche.addObserver(new UpdateSearch(this.vue));
+    modelFilter.addObserver(new UpdateFilter(this.view));
+    modelSelection.addObserver(new UpdateSelection(this.view));
+    modelSearch.addObserver(new UpdateSearch(this.view));
 
-    const caseBatiment = this.vue.ecran.querySelector('#filter-batiment');
-    const caseSalle = this.vue.ecran.querySelector('#filter-salle');
-    const caseService = this.vue.ecran.querySelector('#filter-service');
+    //récupère les cases à chocher pour modelSelection et écoute sur ces cases 
+    const caseBatiment = this.view.ecran.querySelector('#filter-batiment');
+    const caseSalle = this.view.ecran.querySelector('#filter-salle');
+    const caseService = this.view.ecran.querySelector('#filter-service');
+    caseBatiment.addEventListener('change', () => modelFilter.setBat(caseBatiment.checked));
+    caseSalle.addEventListener('change', () => modelFilter.setSalle(caseSalle.checked));
+    caseService.addEventListener('change', () => modelFilter.setSer(caseService.checked));
 
-    //une case cochée transmet true au modèle de filtre
-    caseBatiment.addEventListener('change', () => modeleFiltre.setBat(caseBatiment.checked));
-    caseSalle.addEventListener('change', () => modeleFiltre.setSalle(caseSalle.checked));
-    caseService.addEventListener('change', () => modeleFiltre.setSer(caseService.checked));
 
-    //un seul écouteur sur le plan traite les clics sur toutes les pastilles
-    this.vue.plan.addEventListener('click', evenement => {
+    //une seul écoute sur tout le plan, clic donnée avec evenement.target, data.id cherche l'élément html
+    //par exemple si on clic sur A, trouve l'élément qui a data.id="A"
+    this.view.plan.addEventListener('click', evenement => {
       const pastille = evenement.target.closest('[data-id]');
-      if (pastille) modeleSelection.open(pastille.dataset.id);
+      if (pastille) modelSelection.open(pastille.dataset.id);
+    });
+    //fermer, ouvrir ou replier la fenetre de description
+    this.view.ecran.querySelector('#sheet-close').addEventListener('click', () => modelSelection.close()); //bouton X 
+    this.view.ecran.querySelector('#sheet-toggle').addEventListener('click', () => modelSelection.openClose()); //bouton ^ de ouvert à plier 
+    this.view.boutonReouverture.addEventListener('click', () => modelSelection.openClose()); //bouton ^ de plier à ouvert 
+
+
+    //barre de recherche, traite la saisie 
+    this.view.champRecherche.addEventListener('input', () => {
+      modelSearch.rechercher(this.view.champRecherche.value);
     });
 
-    //la croix ferme la fiche., La flèche et le bouton de réouverture alternent son état
-    this.vue.ecran.querySelector('#sheet-close').addEventListener('click', () => modeleSelection.close());
-    this.vue.ecran.querySelector('#sheet-toggle').addEventListener('click', () => modeleSelection.openClose());
-    this.vue.boutonReouverture.addEventListener('click', () => modeleSelection.openClose());
-
-    //l'événement input couvre la frappe, le collage et l'effacement du texte.
-    this.vue.champRecherche.addEventListener('input', () => {
-      modeleRecherche.rechercher(this.vue.champRecherche.value);
-    });
-
-    // Les boutons de suggestion sont recréés après chaque frappe.
-    // Leur parent reste le même, on peut donc y placer un seul écouteur de clic.
-    this.vue.listeSuggestions.addEventListener('click', evenement => {
+    this.view.listeSuggestions.addEventListener('click', evenement => {
       const bouton = evenement.target.closest('button[data-id]');
-      if (!bouton) return;
+      if (!bouton) return; //si pas de solution de recherche stop le clic 
 
       const identifiant = bouton.dataset.id;
-      const pastille = this.vue.plan.querySelector(`[data-id="${identifiant}"]`);
+      const pastille = this.view.plan.querySelector(`[data-id="${identifiant}"]`); //on récupère la pastille qui correspond 
 
-      // Si le filtre masque le lieu, cliquer sur sa case synchronise case, modèle et plan.
-      if (pastille.classList.contains('marker-salle') && !caseSalle.checked) caseSalle.click();
+      //ici on vérifie que la pastille appartient à la bonne classe et que cette classe est décoché 
+      //si par exemple on choisi A mais que salle est décoché, caseSalle.click() simule un clic sur la case salles et affiche donc toutes les salles 
+      if (pastille.classList.contains('marker-salle') && !caseSalle.checked) caseSalle.click(); 
       if (pastille.classList.contains('marker-bat') && !caseBatiment.checked) caseBatiment.click();
       if (pastille.classList.contains('marker-ser') && !caseService.checked) caseService.click();
 
-      // Même action que lors du clic direct sur le plan.
-      modeleSelection.open(identifiant);
-      this.vue.champRecherche.value = "";
-      modeleRecherche.rechercher("");
+
+      modelSelection.open(identifiant); //affiche le lieu sélectionner sur le plan grace à modelSelection 
+      this.view.champRecherche.value = ""; //efface le texte visible dans la barre
+      modelSearch.rechercher(""); //vide les résultats 
     });
   }
 }
